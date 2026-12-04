@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>飲み会一発芸メーカー 💣🍻</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"M PLUS Rounded 1c"', 'sans-serif'],
+            tech: ['"Orbitron"', '"M PLUS Rounded 1c"', 'sans-serif'],
+          },
+          colors: {
+            midnightBg: '#09071A',
+            clubPurple: '#150F33',
+            neonCyan: '#00F5D4',
+            neonMagenta: '#FF2A85',
+            neonGold: '#FFD60A',
+            neonLime: '#70E000',
+            dangerRed: '#FF1E42',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #09071A;
+      color: #FFFFFF;
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+    }
+
+    /* 深夜のネオン居酒屋・バー風グラデーション背景 */
+    .bg-neon-club {
+      background:
+        radial-gradient(circle at 50% 30%, rgba(255, 42, 133, 0.24) 0%, transparent 55%),
+        radial-gradient(circle at 18% 82%, rgba(0, 245, 212, 0.18) 0%, transparent 50%),
+        linear-gradient(180deg, #09071A 0%, #140D30 50%, #09071A 100%);
+    }
+
+    .bg-cyber-grid {
+      background-image:
+        linear-gradient(rgba(0, 245, 212, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 42, 133, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* ネオン発光テキスト */
+    .neon-text-cyan {
+      text-shadow: 0 0 10px rgba(0, 245, 212, 0.85), 0 0 24px rgba(0, 245, 212, 0.45);
+    }
+    .neon-text-magenta {
+      text-shadow: 0 0 12px rgba(255, 42, 133, 0.9), 0 0 28px rgba(255, 42, 133, 0.55);
+    }
+    .neon-text-gold {
+      text-shadow: 0 0 12px rgba(255, 214, 10, 0.85), 0 0 26px rgba(255, 214, 10, 0.45);
+    }
+    .neon-text-danger {
+      text-shadow: 0 0 14px rgba(255, 30, 66, 0.95), 0 0 32px rgba(255, 30, 66, 0.7);
+    }
+
+    .glass-panel {
+      background: rgba(21, 15, 51, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+    }
+
+    /* 爆弾の鼓動アニメーション（通常・危険加速） */
+    @keyframes bombHeartbeatSlow {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.07) rotate(-2deg); }
+      70% { transform: scale(0.98) rotate(2deg); }
+    }
+    @keyframes bombHeartbeatFast {
+      0%, 100% { transform: scale(1.03) rotate(-3deg); }
+      25% { transform: scale(1.16) rotate(3deg); }
+      50% { transform: scale(0.96) rotate(-4deg); }
+      75% { transform: scale(1.14) rotate(4deg); }
+    }
+    .bomb-pulse-slow {
+      animation: bombHeartbeatSlow 0.85s infinite ease-in-out;
+    }
+    .bomb-pulse-fast {
+      animation: bombHeartbeatFast 0.28s infinite linear;
+    }
+
+    /* 導火線スパークのきらめき */
+    @keyframes sparkFlare {
+      0%, 100% { transform: scale(0.85) rotate(0deg); opacity: 0.85; }
+      50% { transform: scale(1.35) rotate(35deg); opacity: 1; }
+    }
+    .fuse-spark {
+      transform-origin: center;
+      animation: sparkFlare 0.22s infinite ease-in-out;
+    }
+
+    /* 危険警告灯の赤点滅オーバーレイ */
+    @keyframes dangerStrobe {
+      0%, 100% { opacity: 0.06; }
+      50% { opacity: 0.34; }
+    }
+    .danger-strobe-bg {
+      animation: dangerStrobe 0.36s infinite ease-in-out;
+    }
+
+    /* 爆発時のフラッシュ＆激しい画面シェイク */
+    @keyframes boomFlash {
+      0% { opacity: 1; background-color: #FFFFFF; }
+      25% { opacity: 0.92; background-color: #FF1E42; }
+      100% { opacity: 0; background-color: #FF1E42; }
+    }
+    .animate-boom-flash {
+      animation: boomFlash 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes boomShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      10% { transform: translate(-10px, 8px) rotate(-1.5deg); }
+      20% { transform: translate(10px, -8px) rotate(1.5deg); }
+      30% { transform: translate(-9px, -6px) rotate(-1.2deg); }
+      40% { transform: translate(9px, 6px) rotate(1.2deg); }
+      50% { transform: translate(-7px, 5px) rotate(-0.8deg); }
+      60% { transform: translate(7px, -5px) rotate(0.8deg); }
+      75% { transform: translate(-4px, -3px) rotate(0deg); }
+      90% { transform: translate(4px, 3px) rotate(0deg); }
+    }
+    .animate-boom-shake {
+      animation: boomShake 0.55s ease-out;
+    }
+
+    /* 結果カードポップイン */
+    @keyframes winnerPop {
+      0% { transform: scale(0.65) translateY(22px); opacity: 0; }
+      65% { transform: scale(1.04) translateY(-4px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-winner-pop {
+      animation: winnerPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* ネオン紙吹雪 */
+    @keyframes neonConfetti {
+      0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(105dvh) rotate(540deg) scale(0.7); opacity: 0; }
+    }
+    .neon-confetti {
+      position: fixed;
+      top: -15px;
+      width: 11px;
+      height: 11px;
+      z-index: 60;
+      pointer-events: none;
+      animation: neonConfetti linear forwards;
+    }
+  </style>
+</head>
+<body class="bg-neon-club text-white flex items-center justify-center">
+
+  <!-- 爆発時フラッシュオーバーレイ -->
+  <div id="boomFlashOverlay" class="fixed inset-0 pointer-events-none opacity-0 z-50"></div>
+
+  <!-- スマホ縦画面最適化メインビューポート（100dvh完結） -->
+  <div id="mainViewport" class="relative w-full max-w-[440px] h-[100dvh] flex flex-col justify-between overflow-hidden bg-cyber-grid px-4 py-3 sm:py-4">
+
+    <!-- 危険ゾーン赤警告ストロボ背景（カウントダウン後半に有効化） -->
+    <div id="dangerStrobeLayer" class="hidden pointer-events-none absolute inset-0 bg-dangerRed danger-strobe-bg z-0"></div>
+
+    <!-- =========================================================
+         上部ヘッダー（全画面共通・ミュート＆お題テンション切替）
+    ========================================================== -->
+    <header class="relative z-20 glass-panel rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-lg shrink-0">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <span class="text-lg">💣</span>
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-neonGold neon-text-gold truncate">
+            飲み会一発芸メーカー
+          </h1>
+        </div>
+        <p class="text-[11px] text-white/75 truncate">時限爆弾パス回し！爆発した人が一発芸🍻</p>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- 盛り上げ度（お題レベル）切替 -->
+        <button
+          id="spiceToggleBtn"
+          type="button"
+          onclick="toggleSpiceLevel()"
+          class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border border-neonMagenta/70 bg-neonMagenta/20 text-neonMagenta active:scale-95 transition"
+          title="お題の激しさを切り替え"
+        >
+          🔥 お題: 標準
+        </button>
+
+        <!-- サウンドミュート切替 -->
+        <button
+          id="soundToggleBtn"
+          type="button"
+          onclick="toggleSound()"
+          aria-label="効果音ミュート切替"
+          class="w-9 h-9 rounded-xl glass-panel flex items-center justify-center text-base active:scale-95 transition"
+        >
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         画面1: スタート画面（タイマー長さ選択＆爆弾スタート）
+    ========================================================== -->
+    <section id="screenStart" class="relative z-10 flex-1 flex flex-col justify-between py-2 gap-3">
+
+      <!-- 中央ヒーロー爆弾ビジュアル＆ルールカード -->
+      <div class="glass-panel rounded-3xl p-4 flex flex-col items-center text-center justify-center gap-2.5 my-auto border-neonCyan/35 shadow-[0_0_25px_rgba(0,245,212,0.12)]">
+        <div class="inline-flex items-center gap-1.5 bg-neonCyan/15 border border-neonCyan/50 text-neonCyan text-[11px] font-black px-3 py-1 rounded-full">
+          <span>⚡</span>
+          <span>何人でもOK！説明ゼロで即スタート</span>
+        </div>
+
+        <!-- ネオン時限爆弾SVGイラスト -->
+        <div class="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center my-0.5">
+          <div class="absolute inset-2 rounded-full bg-neonMagenta/20 blur-xl"></div>
+          <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-[0_0_16px_rgba(255,42,133,0.65)]">
+            <!-- 導火線 -->
+            <path d="M106 42 Q124 22 138 30" fill="none" stroke="#FFD60A" stroke-width="5" stroke-linecap="round" />
+            <!-- スパーク火花 -->
+            <g class="fuse-spark">
+              <circle cx="138" cy="30" r="8" fill="#FFD60A" />
+              <circle cx="138" cy="30" r="4" fill="#FFFFFF" />
+              <path d="M138 14 L138 46 M122 30 L154 30 M127 19 L149 41 M149 19 L127 41" stroke="#FF2A85" stroke-width="2.5" stroke-linecap="round" />
+            </g>
+            <!-- 口金 -->
+            <rect x="88" y="36" width="24" height="14" rx="4" transform="rotate(32 100 43)" fill="#00F5D4" stroke="#09071A" stroke-width="3" />
+            <!-- 爆弾本体 -->
+            <circle cx="76" cy="92" r="52" fill="#150F33" stroke="#FF2A85" stroke-width="4.5" />
+            <circle cx="76" cy="92" r="42" fill="none" stroke="#00F5D4" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.7" />
+            <!-- デジタル？マーク -->
+            <text x="76" y="106" text-anchor="middle" fill="#FFD60A" font-family="Orbitron, sans-serif" font-weight="900" font-size="40">?</text>
+          </svg>
+        </div>
+
+        <h2 class="text-xl sm:text-2xl font-black leading-snug text-white">
+          喋りながらスマホを回して<br />
+          <span class="text-neonMagenta neon-text-magenta">爆発した瞬間に持ってた人</span>が一発芸！
+        </h2>
+      </div>
+
+      <!-- タイマー長さ選択カード（3段階） -->
+      <div class="glass-panel rounded-3xl p-3.5 space-y-2.5 shrink-0">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-black text-neonGold flex items-center gap-1">
+            <span>⏱️</span>
+            <span>爆発までのランダム時間を選ぶ</span>
+          </span>
+          <span id="selectedDurationLabel" class="text-[11px] font-extrabold text-neonCyan">
+            10〜22秒のどこか
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            data-duration="short"
+            onclick="selectDurationMode('short')"
+            class="duration-btn py-2.5 px-2 rounded-2xl border border-white/20 bg-white/5 text-center transition active:scale-95 flex flex-col items-center"
+          >
+            <span class="text-xs sm:text-sm font-black text-white">ショート</span>
+            <span class="text-[11px] font-bold text-white/70 mt-0.5">5〜12秒</span>
+          </button>
+
+          <button
+            type="button"
+            data-duration="normal"
+            onclick="selectDurationMode('normal')"
+            class="duration-btn py-2.5 px-2 rounded-2xl border-2 border-neonCyan bg-neonCyan/20 text-center transition active:scale-95 flex flex-col items-center shadow-[0_0_15px_rgba(0,245,212,0.35)]"
+          >
+            <span class="text-xs sm:text-sm font-black text-neonCyan">ふつう</span>
+            <span class="text-[11px] font-bold text-white mt-0.5">10〜22秒</span>
+          </button>
+
+          <button
+            type="button"
+            data-duration="long"
+            onclick="selectDurationMode('long')"
+            class="duration-btn py-2.5 px-2 rounded-2xl border border-white/20 bg-white/5 text-center transition active:scale-95 flex flex-col items-center"
+          >
+            <span class="text-xs sm:text-sm font-black text-white">ロング</span>
+            <span class="text-[11px] font-bold text-white/70 mt-0.5">18〜35秒</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 巨大「爆弾スタート！」ボタン -->
+      <button
+        type="button"
+        onclick="startBombGame()"
+        class="w-full py-4 sm:py-5 rounded-3xl bg-gradient-to-r from-neonMagenta via-[#FF3B6B] to-neonGold text-midnightBg font-black text-2xl sm:text-3xl tracking-wider shadow-[0_0_28px_rgba(255,42,133,0.65)] active:scale-[0.98] transition flex items-center justify-center gap-2 shrink-0"
+      >
+        <span>💣</span>
+        <span>爆弾スタート！</span>
+      </button>
+    </section>
+
+    <!-- =========================================================
+         画面2: カウントダウン中画面（鼓動する爆弾＆警告灯・残り秒数は非表示）
+    ========================================================== -->
+    <section id="screenCountdown" class="relative z-10 flex-1 hidden flex-col justify-between py-2 gap-3">
+
+      <!-- 上部ステータスバー -->
+      <div class="flex items-center justify-between gap-2">
+        <div id="bombStatusPill" class="glass-panel px-3.5 py-1.5 rounded-full text-xs font-black text-neonCyan border-neonCyan/50 flex items-center gap-2">
+          <span id="bombStatusDot" class="w-2.5 h-2.5 rounded-full bg-neonCyan animate-ping"></span>
+          <span id="bombStatusText">タイマー作動中！残り時間ヒミツ</span>
+        </div>
+
+        <button
+          type="button"
+          onclick="abortBombGame()"
+          class="glass-panel px-3 py-1.5 rounded-full text-xs font-bold text-white/75 hover:text-white active:scale-95"
+        >
+          中止 ✕
+        </button>
+      </div>
+
+      <!-- 中央：巨大鼓動爆弾＆「早く隣へ回せ！！」 -->
+      <div class="flex-1 flex flex-col items-center justify-center text-center gap-4 my-auto">
+
+        <!-- 警告灯バッジ -->
+        <div
+          id="dangerAlertBadge"
+          class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-black tracking-widest uppercase border border-neonGold/60 bg-neonGold/15 text-neonGold transition-all"
+        >
+          ⚠️ DO NOT STOP PASSING ⚠️
+        </div>
+
+        <!-- 巨大鼓動爆弾コンテナ -->
+        <div id="activeBombWrapper" class="relative w-52 h-52 sm:w-60 sm:h-60 flex items-center justify-center bomb-pulse-slow">
+          <!-- 外周パルスオーラ -->
+          <div
+            id="bombGlowAura"
+            class="absolute inset-0 rounded-full bg-neonCyan/25 blur-2xl transition-colors duration-300"
+          ></div>
+
+          <!-- 巨大爆弾SVG -->
+          <svg viewBox="0 0 200 200" class="w-full h-full relative z-10 drop-shadow-[0_0_24px_rgba(0,245,212,0.55)]">
+            <!-- 導火線 -->
+            <path d="M132 50 Q155 24 174 34" fill="none" stroke="#FFD60A" stroke-width="7" stroke-linecap="round" />
+            <!-- スパーク火花 -->
+            <g class="fuse-spark">
+              <circle cx="174" cy="34" r="11" fill="#FFD60A" />
+              <circle cx="174" cy="34" r="5" fill="#FFFFFF" />
+              <path d="M174 12 L174 56 M152 34 L196 34 M158 18 L190 50 M190 18 L158 50" stroke="#FF1E42" stroke-width="3.5" stroke-linecap="round" />
+            </g>
+            <!-- 口金 -->
+            <rect x="110" y="42" width="30" height="18" rx="5" transform="rotate(32 125 51)" fill="#FFD60A" stroke="#09071A" stroke-width="3.5" />
+            <!-- 爆弾本体 -->
+            <circle id="bombBodyCircle" cx="95" cy="114" r="66" fill="#150F33" stroke="#00F5D4" stroke-width="6" />
+            <!-- 内部レーダーリング -->
+            <circle id="bombInnerRing" cx="95" cy="114" r="52" fill="none" stroke="#FF2A85" stroke-width="2.5" stroke-dasharray="10 6" />
+            <!-- 中央警告アイコン（秒数は絶対に隠す） -->
+            <text id="bombCenterSymbol" x="95" y="128" text-anchor="middle" fill="#FFFFFF" font-family="Orbitron, sans-serif" font-weight="900" font-size="44">💣</text>
+          </svg>
+        </div>
+
+        <!-- 巨大指示メッセージ -->
+        <div class="space-y-1.5 px-2">
+          <h2
+            id="passInstructionTitle"
+            class="text-3xl sm:text-4xl font-black text-neonGold neon-text-gold tracking-tight leading-tight"
+          >
+            早く隣へ回せ！！👉
+          </h2>
+          <p id="passInstructionSub" class="text-xs sm:text-sm font-extrabold text-white/85">
+            いつ爆発するか分からない！止まらずパス！
+          </p>
+        </div>
+      </div>
+
+      <!-- 下部：視覚的ビートインジケーター（残り秒数は出さず鼓動バーだけ光る） -->
+      <div class="glass-panel rounded-2xl p-3 flex items-center justify-center gap-2 shrink-0">
+        <span class="pulse-led w-3 h-3 rounded-full bg-neonCyan/30 transition-all"></span>
+        <span class="pulse-led w-3 h-3 rounded-full bg-neonCyan/30 transition-all"></span>
+        <span class="pulse-led w-3 h-3 rounded-full bg-neonGold/30 transition-all"></span>
+        <span class="pulse-led w-3 h-3 rounded-full bg-neonMagenta/30 transition-all"></span>
+        <span class="pulse-led w-3 h-3 rounded-full bg-dangerRed/30 transition-all"></span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         画面3: 爆発＆結果発表画面（BOOM!! OUT!! + 無茶ぶりお題スロット）
+    ========================================================== -->
+    <section id="screenExplosion" class="relative z-20 flex-1 hidden flex-col justify-between py-1.5 gap-2.5">
+
+      <!-- 爆発アウト宣言カード -->
+      <div class="animate-winner-pop rounded-3xl border-2 border-dangerRed bg-gradient-to-b from-[#3B081E] via-[#1B0B2E] to-[#0E0822] p-4 text-center shadow-[0_0_35px_rgba(255,30,66,0.65)] space-y-1 shrink-0">
+        <div class="inline-flex items-center gap-1.5 bg-dangerRed text-white text-xs font-black px-3.5 py-1 rounded-full shadow">
+          <span>💥</span>
+          <span>TIME UP!! EXPLODED!!</span>
+          <span>💥</span>
+        </div>
+
+        <div class="font-tech text-4xl sm:text-5xl font-black text-neonGold neon-text-gold tracking-wider pt-0.5">
+          BOOM!! OUT!!
+        </div>
+
+        <div class="text-2xl sm:text-3xl font-black text-white neon-text-danger">
+          今持ってた人、一発芸決定！🍻
+        </div>
+      </div>
+
+      <!-- 無茶ぶりお題スロットカード -->
+      <div class="glass-panel flex-1 rounded-3xl border-2 border-neonGold/85 p-4 flex flex-col justify-between gap-2.5 shadow-[0_0_25px_rgba(255,214,10,0.2)]">
+        <div class="flex items-center justify-between text-xs font-extrabold">
+          <span class="text-neonGold flex items-center gap-1">
+            <span>🎰</span>
+            <span>無茶ぶりお題スロット</span>
+          </span>
+          <span id="promptCategoryTag" class="bg-neonCyan/20 text-neonCyan border border-neonCyan/50 px-2.5 py-0.5 rounded-full text-[11px]">
+            定番ノリ系
+          </span>
+        </div>
+
+        <!-- スロット表示窓 -->
+        <div class="flex-1 min-h-[104px] rounded-2xl bg-black/65 border-2 border-neonMagenta/60 px-4 py-3 flex items-center justify-center text-center shadow-inner">
+          <p id="promptDisplayText" class="text-xl sm:text-2xl font-black text-white leading-snug">
+            全力の有名人モノマネ！
+          </p>
+        </div>
+
+        <!-- お題だけ引き直すボタン -->
+        <button
+          id="rerollPromptBtn"
+          type="button"
+          onclick="spinPromptSlot()"
+          class="w-full py-3 px-4 rounded-2xl bg-neonGold/20 hover:bg-neonGold/30 active:scale-95 border-2 border-neonGold text-neonGold font-black text-sm sm:text-base transition flex items-center justify-center gap-2"
+        >
+          <span>🎲</span>
+          <span>お題だけ引き直す</span>
+        </button>
+      </div>
+
+      <!-- 「もう1回遊ぶ」巨大ボタン -->
+      <button
+        type="button"
+        onclick="resetToStartScreen()"
+        class="w-full py-4 rounded-3xl bg-gradient-to-r from-neonCyan to-[#00BBF9] text-midnightBg font-black text-xl sm:text-2xl shadow-[0_0_26px_rgba(0,245,212,0.55)] active:scale-[0.98] transition flex items-center justify-center gap-2 shrink-0"
+      >
+        <span>🔄</span>
+        <span>もう1回遊ぶ！</span>
+      </button>
+    </section>
+
+  </div>
+
+  <script>
+    /* =========================================================================
+       タイマー設定＆14種類の無茶ぶりお題マスター
+    ========================================================================= */
+    const DURATION_CONFIGS = {
+      short: { label: '5〜12秒のどこか', minMs: 5000, maxMs: 12000 },
+      normal: { label: '10〜22秒のどこか', minMs: 10000, maxMs: 22000 },
+      long: { label: '18〜35秒のどこか', minMs: 18000, maxMs: 35000 },
+    };
+
+    const GAG_PROMPTS = {
+      normal: [
+        { cat: 'モノマネ', text: '全力の有名人モノマネ（似てなくても堂々と！）' },
+        { cat: '即興ギャグ', text: '3秒カウント後に「即興一発ギャグ」を披露！' },
+        { cat: '褒めちぎり', text: '隣の人のいいところを全力で大声で叫ぶ！' },
+        { cat: '顔芸・乾杯', text: '人生で一番面白い「全力変顔」でみんなに乾杯！' },
+        { cat: '動物モノマネ', text: '動物の鳴き真似3連発（動きも全力で！）' },
+        { cat: '暴露トーク', text: '一番最近あった「ちょっと恥ずかしい失敗談」を暴露！' },
+        { cat: 'リアクション芸', text: '「超すっぱいレモンを丸かじりした顔」を全力で！' },
+        { cat: 'CM風紹介', text: '目の前のグラス（ジョッキ）を通販番組風に全力紹介！' },
+        { cat: 'リズム芸', text: 'テーブルを叩いて即興リズム＆一言ラップ！' },
+        { cat: 'あるあるネタ', text: '「飲み会あるある」を1つドヤ顔で発表！' },
+        { cat: '告白ドラマ', text: '右隣の人に向かって「ドラマの最終回風」に熱い一言！' },
+        { cat: 'ヒーロー変身', text: 'オリジナル戦隊ヒーローの変身ポーズ＆決めゼリフ！' },
+      ],
+      spicy: [
+        { cat: '無茶ぶりパント', text: '声を出さずにパントマイムだけで「好きな食べ物」を全員に当てさせる！' },
+        { cat: '熱血監督', text: '熱血スポーツ監督になりきってテーブル全員に喝を入れる！' },
+        { cat: '即興ソング', text: '今目の前にあるおつまみの愛の歌を10秒即興で熱唱！' },
+        { cat: 'スローモーション', text: '「ジョッキを飲んで最高にうまい顔」を10秒スローモーションで！' },
+        { cat: 'カメラロール', text: 'スマホのカメラロールで「3番目に古い写真」のエピソードを語る！' },
+        { cat: '全力コール', text: 'オリジナルの一発芸コールを作って全員に手拍子させる！' },
+        { cat: '外国語風', text: '適当な外国語っぽい喋り＋日本語通訳を1人2役でやる！' },
+        { cat: '全力謝罪会見', text: '「飲みすぎて楽しすぎたこと」を記者会見風に全力謝罪！' },
+      ],
+    };
+
+    const state = {
+      durationMode: 'normal', // 'short' | 'normal' | 'long'
+      spiceLevel: 'normal',   // 'normal' | 'spicy'
+      soundEnabled: true,
+      isRunning: false,
+      startTime: 0,
+      targetExplosionMs: 15000,
+      tickTimeoutId: null,
+      ledIndex: 0,
+      slotIntervalId: null,
+    };
+
+    /* =========================================================================
+       Web Audio API サウンド合成（チクタク加速音・爆発音・スロット音）
+    ========================================================================= */
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!state.soundEnabled) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    // 時限爆弾のチクタク電子ビープ音（危険度0〜1に応じてピッチと鋭さが上昇）
+    function playBombTickSound(dangerRatio) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = dangerRatio > 0.65 ? 'square' : 'triangle';
+        const freq = 520 + dangerRatio * 560; // 520Hz → 1080Hzへ緊迫上昇
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.78, now + 0.065);
+
+        gain.gain.setValueAtTime(dangerRatio > 0.65 ? 0.22 : 0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } catch (e) {}
+    }
+
+    // ドカーン！！大爆発サウンド（ホワイトノイズ爆風＋重低音サブベース）
+    function playExplosionSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+
+        // 1. 重低音サブインパクト
+        const subOsc = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        subOsc.type = 'sawtooth';
+        subOsc.frequency.setValueAtTime(150, now);
+        subOsc.frequency.exponentialRampToValueAtTime(28, now + 0.85);
+        subGain.gain.setValueAtTime(0.55, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+        subOsc.connect(subGain);
+        subGain.connect(ctx.destination);
+        subOsc.start(now);
+        subOsc.stop(now + 0.92);
+
+        // 2. ホワイトノイズ爆風（ローパスフィルタで迫力ある爆発音に）
+        const bufferSize = Math.floor(ctx.sampleRate * 1.1);
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = Math.random() * 2 - 1;
+        }
+
+        const whiteNoise = ctx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1200, now);
+        filter.frequency.exponentialRampToValueAtTime(140, now + 1.0);
+
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.6, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+
+        whiteNoise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+        whiteNoise.start(now);
+        whiteNoise.stop(now + 1.08);
+      } catch (e) {}
+    }
+
+    function playSlotTickSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(760, now);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.036);
+      } catch (e) {}
+    }
+
+    function playSlotLockSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const now = ctx.currentTime + i * 0.055;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        });
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       画面切替＆設定操作
+    ========================================================================= */
+    function showScreen(screenId) {
+      ['screenStart', 'screenCountdown', 'screenExplosion'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === screenId) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+    }
+
+    function selectDurationMode(mode) {
+      if (!DURATION_CONFIGS[mode]) return;
+      state.durationMode = mode;
+      playSlotTickSound();
+
+      document.getElementById('selectedDurationLabel').textContent = DURATION_CONFIGS[mode].label;
+
+      document.querySelectorAll('.duration-btn').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-duration') === mode;
+        const titleSpan = btn.querySelector('span:first-child');
+        const subSpan = btn.querySelector('span:last-child');
+        if (isSelected) {
+          btn.className = 'duration-btn py-2.5 px-2 rounded-2xl border-2 border-neonCyan bg-neonCyan/20 text-center transition active:scale-95 flex flex-col items-center shadow-[0_0_15px_rgba(0,245,212,0.35)]';
+          if (titleSpan) titleSpan.className = 'text-xs sm:text-sm font-black text-neonCyan';
+          if (subSpan) subSpan.className = 'text-[11px] font-bold text-white mt-0.5';
+        } else {
+          btn.className = 'duration-btn py-2.5 px-2 rounded-2xl border border-white/20 bg-white/5 text-center transition active:scale-95 flex flex-col items-center';
+          if (titleSpan) titleSpan.className = 'text-xs sm:text-sm font-black text-white';
+          if (subSpan) subSpan.className = 'text-[11px] font-bold text-white/70 mt-0.5';
+        }
+      });
+    }
+
+    function toggleSpiceLevel() {
+      state.spiceLevel = state.spiceLevel === 'normal' ? 'spicy' : 'normal';
+      const btn = document.getElementById('spiceToggleBtn');
+      if (state.spiceLevel === 'spicy') {
+        btn.textContent = '🌶️ お題: 激辛';
+        btn.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border border-neonGold bg-neonGold/25 text-neonGold active:scale-95 transition';
+      } else {
+        btn.textContent = '🔥 お題: 標準';
+        btn.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border border-neonMagenta/70 bg-neonMagenta/20 text-neonMagenta active:scale-95 transition';
+      }
+      playSlotTickSound();
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      btn.textContent = state.soundEnabled ? '🔊' : '🔇';
+      if (state.soundEnabled) playSlotTickSound();
+    }
+
+    /* =========================================================================
+       時限爆弾カウントダウン＆フェイント加速ロジック
+    ========================================================================= */
+    function startBombGame() {
+      getAudioCtx();
+      clearBombTimers();
+
+      const cfg = DURATION_CONFIGS[state.durationMode] || DURATION_CONFIGS.normal;
+      // ランダムな爆発時間を決定（さらに30%の確率で「フェイント延長」スリルを仕込む）
+      let randomMs = cfg.minMs + Math.random() * (cfg.maxMs - cfg.minMs);
+      const hasFeintDelay = Math.random() < 0.32;
+      if (hasFeintDelay) {
+        randomMs += 1600 + Math.random() * 1400; // 限界加速してから少し粘って爆発！
+      }
+
+      state.targetExplosionMs = randomMs;
+      state.startTime = performance.now();
+      state.isRunning = true;
+      state.ledIndex = 0;
+
+      // カウントダウン画面を通常警告状態に初期化
+      applyBombStageVisuals(0);
+      showScreen('screenCountdown');
+
+      scheduleNextBombTick();
+    }
+
+    function scheduleNextBombTick() {
+      if (!state.isRunning) return;
+
+      const now = performance.now();
+      const elapsed = now - state.startTime;
+      const remaining = state.targetExplosionMs - elapsed;
+
+      if (remaining <= 0) {
+        triggerBombExplosion();
+        return;
+      }
+
+      // 進行度（0.0 〜 1.0）を計算し、後半になるほどビープ間隔を加速させる
+      const progress = Math.min(1, elapsed / state.targetExplosionMs);
+      applyBombStageVisuals(progress);
+      playBombTickSound(progress);
+      advancePulseLed(progress);
+
+      if (navigator.vibrate && progress > 0.65) {
+        try { navigator.vibrate(22); } catch (e) {}
+      }
+
+      // 序盤は650ms間隔 → 中盤350ms → 終盤は125msの超高速チクタクへ加速
+      let nextInterval;
+      if (progress < 0.45) {
+        nextInterval = 620 - progress * 350;
+      } else if (progress < 0.78) {
+        nextInterval = 420 - (progress - 0.45) * 650;
+      } else {
+        nextInterval = 135;
+      }
+
+      const safeDelay = Math.min(remaining, Math.max(115, nextInterval));
+      state.tickTimeoutId = setTimeout(scheduleNextBombTick, safeDelay);
+    }
+
+    function applyBombStageVisuals(progress) {
+      const dangerLayer = document.getElementById('dangerStrobeLayer');
+      const statusPill = document.getElementById('bombStatusPill');
+      const statusDot = document.getElementById('bombStatusDot');
+      const statusText = document.getElementById('bombStatusText');
+      const alertBadge = document.getElementById('dangerAlertBadge');
+      const bombWrapper = document.getElementById('activeBombWrapper');
+      const bombGlow = document.getElementById('bombGlowAura');
+      const bombCircle = document.getElementById('bombBodyCircle');
+      const instructionTitle = document.getElementById('passInstructionTitle');
+      const instructionSub = document.getElementById('passInstructionSub');
+
+      if (progress >= 0.65) {
+        // 終盤の赤警告灯モード！
+        dangerLayer.classList.remove('hidden');
+        statusPill.className = 'glass-panel px-3.5 py-1.5 rounded-full text-xs font-black text-dangerRed border-dangerRed flex items-center gap-2';
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-dangerRed animate-ping';
+        statusText.textContent = '🚨 限界寸前！！今すぐ渡せ！！';
+
+        alertBadge.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-black tracking-widest uppercase border-2 border-dangerRed bg-dangerRed text-white animate-bounce shadow-[0_0_20px_rgba(255,30,66,0.85)]';
+        alertBadge.textContent = '🚨 DANGER!! EXPLOSION IMMINENT 🚨';
+
+        bombWrapper.classList.remove('bomb-pulse-slow');
+        bombWrapper.classList.add('bomb-pulse-fast');
+        bombGlow.className = 'absolute inset-0 rounded-full bg-dangerRed/45 blur-2xl transition-colors duration-200';
+        bombCircle.setAttribute('stroke', '#FF1E42');
+
+        instructionTitle.className = 'text-3xl sm:text-4xl font-black text-dangerRed neon-text-danger tracking-tight leading-tight';
+        instructionTitle.textContent = 'ヤバい！！早く回せ！！🔥';
+        instructionSub.textContent = '持ったまま爆発したら即アウト！！';
+      } else if (progress >= 0.35) {
+        // 中盤のイエロー警告モード
+        dangerLayer.classList.add('hidden');
+        statusPill.className = 'glass-panel px-3.5 py-1.5 rounded-full text-xs font-black text-neonGold border-neonGold/60 flex items-center gap-2';
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-neonGold animate-ping';
+        statusText.textContent = '⚡ スピードアップ中！急いでパス！';
+
+        alertBadge.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-black tracking-widest uppercase border border-neonGold bg-neonGold/20 text-neonGold';
+        alertBadge.textContent = '⚡ HURRY UP! PASS IT NOW! ⚡';
+
+        bombWrapper.classList.add('bomb-pulse-slow');
+        bombWrapper.classList.remove('bomb-pulse-fast');
+        bombGlow.className = 'absolute inset-0 rounded-full bg-neonGold/30 blur-2xl';
+        bombCircle.setAttribute('stroke', '#FFD60A');
+
+        instructionTitle.className = 'text-3xl sm:text-4xl font-black text-neonGold neon-text-gold tracking-tight leading-tight';
+        instructionTitle.textContent = '早く隣へ回せ！！👉';
+        instructionSub.textContent = 'チクタク音が速くなってきた…！';
+      } else {
+        // 序盤の通常ネオンモード
+        dangerLayer.classList.add('hidden');
+        statusPill.className = 'glass-panel px-3.5 py-1.5 rounded-full text-xs font-black text-neonCyan border-neonCyan/50 flex items-center gap-2';
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-neonCyan animate-ping';
+        statusText.textContent = 'タイマー作動中！残り時間ヒミツ';
+
+        alertBadge.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-black tracking-widest uppercase border border-neonCyan/60 bg-neonCyan/15 text-neonCyan';
+        alertBadge.textContent = '💣 TIME BOMB ACTIVE 💣';
+
+        bombWrapper.classList.add('bomb-pulse-slow');
+        bombWrapper.classList.remove('bomb-pulse-fast');
+        bombGlow.className = 'absolute inset-0 rounded-full bg-neonCyan/25 blur-2xl';
+        bombCircle.setAttribute('stroke', '#00F5D4');
+
+        instructionTitle.className = 'text-3xl sm:text-4xl font-black text-neonGold neon-text-gold tracking-tight leading-tight';
+        instructionTitle.textContent = '早く隣へ回せ！！👉';
+        instructionSub.textContent = 'いつ爆発するか分からない！止まらずパス！';
+      }
+    }
+
+    function advancePulseLed(progress) {
+      const leds = document.querySelectorAll('.pulse-led');
+      if (!leds.length) return;
+      leds.forEach((led, idx) => {
+        if (idx === state.ledIndex) {
+          led.style.transform = 'scale(1.45)';
+          led.style.backgroundColor = progress >= 0.65 ? '#FF1E42' : progress >= 0.35 ? '#FFD60A' : '#00F5D4';
+          led.style.boxShadow = progress >= 0.65 ? '0 0 12px #FF1E42' : '0 0 10px #00F5D4';
+        } else {
+          led.style.transform = 'scale(1)';
+          led.style.backgroundColor = 'rgba(255,255,255,0.2)';
+          led.style.boxShadow = 'none';
+        }
+      });
+      state.ledIndex = (state.ledIndex + 1) % leds.length;
+    }
+
+    function clearBombTimers() {
+      state.isRunning = false;
+      if (state.tickTimeoutId !== null) {
+        clearTimeout(state.tickTimeoutId);
+        state.tickTimeoutId = null;
+      }
+      if (state.slotIntervalId !== null) {
+        clearInterval(state.slotIntervalId);
+        state.slotIntervalId = null;
+      }
+    }
+
+    /* =========================================================================
+       爆発演出＆結果発表・無茶ぶりお題スロット
+    ========================================================================= */
+    function triggerBombExplosion() {
+      clearBombTimers();
+      document.getElementById('dangerStrobeLayer').classList.add('hidden');
+
+      // 爆発音・フラッシュ・シェイク・バイブレーション
+      playExplosionSound();
+      triggerBoomFlashAndShake();
+      spawnNeonConfetti();
+
+      if (navigator.vibrate) {
+        try { navigator.vibrate([180, 60, 260, 60, 350]); } catch (e) {}
+      }
+
+      showScreen('screenExplosion');
+      spinPromptSlot();
+    }
+
+    function triggerBoomFlashAndShake() {
+      const flashEl = document.getElementById('boomFlashOverlay');
+      const vp = document.getElementById('mainViewport');
+
+      if (flashEl) {
+        flashEl.classList.remove('animate-boom-flash');
+        void flashEl.offsetWidth;
+        flashEl.classList.add('animate-boom-flash');
+      }
+      if (vp) {
+        vp.classList.remove('animate-boom-shake');
+        void vp.offsetWidth;
+        vp.classList.add('animate-boom-shake');
+      }
+    }
+
+    function spinPromptSlot() {
+      if (state.slotIntervalId !== null) {
+        clearInterval(state.slotIntervalId);
+        state.slotIntervalId = null;
+      }
+
+      const pool = GAG_PROMPTS[state.spiceLevel] || GAG_PROMPTS.normal;
+      const promptEl = document.getElementById('promptDisplayText');
+      const catEl = document.getElementById('promptCategoryTag');
+      const rerollBtn = document.getElementById('rerollPromptBtn');
+
+      rerollBtn.disabled = true;
+      rerollBtn.classList.add('opacity-60');
+
+      let count = 0;
+      const maxSpins = 14;
+      let lastPicked = null;
+
+      state.slotIntervalId = setInterval(() => {
+        let candidate = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && candidate === lastPicked) {
+          candidate = pool[(pool.indexOf(candidate) + 1) % pool.length];
+        }
+        lastPicked = candidate;
+
+        catEl.textContent = candidate.cat;
+        promptEl.textContent = candidate.text;
+        playSlotTickSound();
+
+        count += 1;
+        if (count >= maxSpins) {
+          clearInterval(state.slotIntervalId);
+          state.slotIntervalId = null;
+          rerollBtn.disabled = false;
+          rerollBtn.classList.remove('opacity-60');
+          playSlotLockSound();
+        }
+      }, 65);
+    }
+
+    function spawnNeonConfetti() {
+      const colors = ['#00F5D4', '#FF2A85', '#FFD60A', '#FF1E42', '#70E000'];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'neon-confetti';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.boxShadow = `0 0 8px ${colors[i % colors.length]}`;
+        piece.style.borderRadius = i % 2 === 0 ? '50%' : '2px';
+        const duration = 1.0 + Math.random() * 0.9;
+        piece.style.animationDuration = `${duration}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), duration * 1000 + 60);
+      }
+    }
+
+    function abortBombGame() {
+      clearBombTimers();
+      document.getElementById('dangerStrobeLayer').classList.add('hidden');
+      showScreen('screenStart');
+    }
+
+    function resetToStartScreen() {
+      clearBombTimers();
+      document.getElementById('dangerStrobeLayer').classList.add('hidden');
+      playSlotTickSound();
+      showScreen('screenStart');
+    }
+  </script>
+</body>
+</html>
