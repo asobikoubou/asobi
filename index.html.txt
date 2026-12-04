@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ドキドキ鬼決めメーカー 👹</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Dela Gothic One"', '"Noto Sans JP"', 'sans-serif'],
+            sans: ['"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            washiCream: '#FFF8EB',
+            retroRed: '#E63946',
+            deepBlack: '#1A1617',
+            festivalGold: '#FFB703',
+            safeEmerald: '#06D6A0',
+            safeBlue: '#118AB2',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #FFF8EB;
+      color: #1A1617;
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+
+    /* レトロ和風ドット＆ストライプ背景 */
+    .bg-retro-pattern {
+      background-color: #FFF8EB;
+      background-image:
+        radial-gradient(#E6394618 1.5px, transparent 1.5px),
+        radial-gradient(#FFB70322 1.5px, #FFF8EB 1.5px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+
+    /* 立体レトロポップボタン */
+    .btn-pop {
+      border: 3px solid #1A1617;
+      box-shadow: 0 6px 0 #1A1617;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+    .btn-pop:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #1A1617;
+    }
+
+    .btn-pop-sm {
+      border: 2.5px solid #1A1617;
+      box-shadow: 0 4px 0 #1A1617;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-pop-sm:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1A1617;
+    }
+
+    /* レトロカード */
+    .card-retro {
+      border: 3px solid #1A1617;
+      box-shadow: 0 6px 0 #1A1617;
+    }
+
+    /* 溜め演出の激しい震えアニメーション */
+    @keyframes intenseShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1.03); }
+      15% { transform: translate(-5px, -3px) rotate(-1.5deg) scale(1.04); }
+      30% { transform: translate(5px, 3px) rotate(1.5deg) scale(1.04); }
+      45% { transform: translate(-6px, 2px) rotate(-2deg) scale(1.05); }
+      60% { transform: translate(6px, -2px) rotate(2deg) scale(1.05); }
+      75% { transform: translate(-4px, -4px) rotate(-1deg) scale(1.04); }
+      90% { transform: translate(4px, 4px) rotate(1deg) scale(1.04); }
+    }
+    .shaking {
+      animation: intenseShake 0.14s infinite linear;
+    }
+
+    /* 鬼決定時の衝撃バウンス＆フラッシュ */
+    @keyframes oniImpact {
+      0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+      55% { transform: scale(1.12) rotate(3deg); opacity: 1; }
+      75% { transform: scale(0.95) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .animate-oni-impact {
+      animation: oniImpact 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 紙吹雪パーティクル */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105dvh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      width: 12px;
+      height: 12px;
+      z-index: 40;
+      pointer-events: none;
+      border: 2px solid #1A1617;
+      animation: confettiFall linear forwards;
+    }
+
+    /* 稲妻フラッシュ */
+    @keyframes screenFlash {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    .flash-overlay {
+      animation: screenFlash 0.5s ease-out forwards;
+    }
+
+    /* 集中線風背景（鬼確定時） */
+    .oni-burst-bg {
+      background:
+        repeating-conic-gradient(
+          from 0deg,
+          #1A1617 0deg 8deg,
+          #9B111E 8deg 16deg
+        );
+    }
+  </style>
+</head>
+<body class="bg-retro-pattern flex items-center justify-center">
+
+  <!-- 画面フラッシュ演出用オーバーレイ -->
+  <div id="flashOverlay" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50"></div>
+
+  <!-- スマホ縦画面最適化コンテナ（100dvh内でスクロールなし完結） -->
+  <main id="appShell" class="relative w-full max-w-[430px] h-[100dvh] flex flex-col justify-between px-4 py-3 sm:py-5 overflow-hidden">
+
+    <!-- =========================================================
+         画面1: 設定画面（スタート画面）
+    ========================================================== -->
+    <section id="screenSetup" class="w-full h-full flex flex-col justify-between gap-2.5">
+      <!-- タイトルヘッダー -->
+      <header class="text-center pt-1">
+        <div class="inline-flex items-center gap-1.5 bg-deepBlack text-festivalGold px-3 py-1 rounded-full text-xs font-black tracking-wider mb-1.5">
+          <span>⚡</span>
+          <span>スマホを回して運命を決めろ！</span>
+          <span>⚡</span>
+        </div>
+        <h1 class="font-display text-3xl sm:text-4xl text-retroRed tracking-tight leading-none drop-shadow-[0_3px_0_#1A1617]">
+          ドキドキ鬼決め<span class="text-deepBlack">👹</span>
+        </h1>
+      </header>
+
+      <!-- 遊ぶ人数カード -->
+      <div class="bg-white card-retro rounded-3xl p-3.5 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-black bg-festivalGold text-deepBlack px-2.5 py-0.5 rounded-lg border-2 border-deepBlack">
+            ① 遊ぶ人数
+          </span>
+          <span class="text-xs font-bold text-deepBlack/60">3〜12人まで</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 my-0.5">
+          <button
+            type="button"
+            onclick="changeTotalPlayers(-1)"
+            aria-label="遊ぶ人数を減らす"
+            class="btn-pop-sm w-14 h-12 rounded-2xl bg-washiCream text-2xl font-black flex items-center justify-center active:bg-festivalGold"
+          >
+            −
+          </button>
+          <div class="flex items-baseline justify-center gap-1">
+            <span id="totalPlayersDisplay" class="font-display text-5xl text-deepBlack leading-none">5</span>
+            <span class="text-xl font-black text-deepBlack">人</span>
+          </div>
+          <button
+            type="button"
+            onclick="changeTotalPlayers(1)"
+            aria-label="遊ぶ人数を増やす"
+            class="btn-pop-sm w-14 h-12 rounded-2xl bg-washiCream text-2xl font-black flex items-center justify-center active:bg-festivalGold"
+          >
+            ＋
+          </button>
+        </div>
+
+        <!-- クイックプリセット -->
+        <div class="grid grid-cols-5 gap-1.5">
+          <button type="button" onclick="setTotalPlayers(3)" data-preset="3" class="preset-btn btn-pop-sm py-1.5 rounded-xl bg-washiCream text-xs font-black">3人</button>
+          <button type="button" onclick="setTotalPlayers(4)" data-preset="4" class="preset-btn btn-pop-sm py-1.5 rounded-xl bg-washiCream text-xs font-black">4人</button>
+          <button type="button" onclick="setTotalPlayers(5)" data-preset="5" class="preset-btn btn-pop-sm py-1.5 rounded-xl bg-festivalGold text-xs font-black">5人</button>
+          <button type="button" onclick="setTotalPlayers(6)" data-preset="6" class="preset-btn btn-pop-sm py-1.5 rounded-xl bg-washiCream text-xs font-black">6人</button>
+          <button type="button" onclick="setTotalPlayers(8)" data-preset="8" class="preset-btn btn-pop-sm py-1.5 rounded-xl bg-washiCream text-xs font-black">8人</button>
+        </div>
+      </div>
+
+      <!-- 鬼の人数カード -->
+      <div class="bg-white card-retro rounded-3xl p-3.5 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-black bg-retroRed text-white px-2.5 py-0.5 rounded-lg border-2 border-deepBlack">
+            ② 鬼の人数
+          </span>
+          <span id="oniRatioLabel" class="text-xs font-black text-retroRed">確率 20%</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onclick="changeOniCount(-1)"
+            aria-label="鬼の人数を減らす"
+            class="btn-pop-sm w-14 h-12 rounded-2xl bg-washiCream text-2xl font-black flex items-center justify-center active:bg-retroRed active:text-white"
+          >
+            −
+          </button>
+          <div class="flex items-baseline justify-center gap-1">
+            <span id="oniCountDisplay" class="font-display text-5xl text-retroRed leading-none">1</span>
+            <span class="text-xl font-black text-deepBlack">鬼 👹</span>
+          </div>
+          <button
+            type="button"
+            onclick="changeOniCount(1)"
+            aria-label="鬼の人数を増やす"
+            class="btn-pop-sm w-14 h-12 rounded-2xl bg-washiCream text-2xl font-black flex items-center justify-center active:bg-retroRed active:text-white"
+          >
+            ＋
+          </button>
+        </div>
+      </div>
+
+      <!-- 演出＆サウンドオプション -->
+      <div class="bg-white card-retro rounded-3xl p-3 space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <!-- 長押し溜め演出 / 即判定切替 -->
+          <button
+            id="toggleHoldModeBtn"
+            type="button"
+            onclick="toggleHoldMode()"
+            class="btn-pop-sm py-2 px-2.5 rounded-2xl bg-festivalGold text-deepBlack flex flex-col items-center justify-center text-center"
+          >
+            <span class="text-[10px] font-black opacity-80">判定スタイル</span>
+            <span id="holdModeText" class="text-xs sm:text-sm font-black">🔥 長押しドキドキ</span>
+          </button>
+
+          <!-- 効果音ON/OFF -->
+          <button
+            id="toggleSoundBtn"
+            type="button"
+            onclick="toggleSound()"
+            class="btn-pop-sm py-2 px-2.5 rounded-2xl bg-safeEmerald text-deepBlack flex flex-col items-center justify-center text-center"
+          >
+            <span class="text-[10px] font-black opacity-80">サウンド演出</span>
+            <span id="soundText" class="text-xs sm:text-sm font-black">🔊 効果音 ON</span>
+          </button>
+        </div>
+
+        <!-- 残り鬼枠の表示設定 -->
+        <button
+          id="toggleSecretModeBtn"
+          type="button"
+          onclick="toggleSecretMode()"
+          class="w-full py-1.5 px-3 rounded-xl bg-washiCream border-2 border-deepBlack text-xs font-black flex items-center justify-between"
+        >
+          <span>残り鬼枠の表示</span>
+          <span id="secretModeText" class="text-retroRed">表示する（ハラハラ増）</span>
+        </button>
+      </div>
+
+      <!-- ゲーム開始！巨大ボタン -->
+      <button
+        type="button"
+        onclick="startGame()"
+        class="btn-pop w-full py-4 rounded-3xl bg-retroRed hover:bg-[#d62839] text-white font-display text-2xl sm:text-3xl tracking-wider flex items-center justify-center gap-2 shrink-0"
+      >
+        <span>ゲーム開始！</span>
+        <span>🔥</span>
+      </button>
+    </section>
+
+    <!-- =========================================================
+         画面2: プレイ画面（順番判定・結果表示・受け渡しクッション）
+    ========================================================== -->
+    <section id="screenPlay" class="w-full h-full hidden flex-col justify-between gap-3">
+      <!-- 上部ステータス＆進行バー -->
+      <div class="bg-white card-retro rounded-2xl p-3 space-y-2 shrink-0">
+        <div class="flex items-center justify-between text-xs font-black">
+          <span id="progressCountBadge" class="bg-deepBlack text-festivalGold px-2.5 py-1 rounded-lg">
+            1 / 5 人目
+          </span>
+          <span id="remainingOniBadge" class="bg-retroRed/15 text-retroRed border-2 border-retroRed px-2.5 py-0.5 rounded-lg">
+            残り鬼枠：あと 1 鬼
+          </span>
+          <button
+            type="button"
+            onclick="abortToSetup()"
+            class="text-deepBlack/60 hover:text-deepBlack underline text-[11px] px-1"
+          >
+            中断
+          </button>
+        </div>
+
+        <!-- 進行バー -->
+        <div class="w-full h-3.5 bg-washiCream rounded-full border-2 border-deepBlack overflow-hidden">
+          <div
+            id="playProgressBar"
+            class="h-full bg-festivalGold transition-all duration-300"
+            style="width: 20%"
+          ></div>
+        </div>
+      </div>
+
+      <!-- ① 判定待機サブビュー（巨大ボタン） -->
+      <div id="subViewJudge" class="flex-1 flex flex-col items-center justify-between py-2 gap-3">
+        <div class="text-center space-y-1">
+          <div class="inline-block bg-festivalGold border-2 border-deepBlack px-4 py-1 rounded-full text-xs font-black">
+            スマホを受け取ったら押してね！
+          </div>
+          <h2 id="currentPlayerHeading" class="font-display text-4xl sm:text-5xl text-deepBlack tracking-tight pt-1">
+            1人目の番！
+          </h2>
+        </div>
+
+        <!-- 中央巨大判定ボタン＋長押しゲージリング -->
+        <div class="relative flex items-center justify-center w-64 h-64 sm:w-72 sm:h-72 my-auto">
+          <!-- 外周プログレスリング（SVG） -->
+          <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 260 260">
+            <circle
+              cx="130"
+              cy="130"
+              r="116"
+              fill="none"
+              stroke="#1A1617"
+              stroke-width="14"
+              opacity="0.12"
+            />
+            <circle
+              id="holdProgressRing"
+              cx="130"
+              cy="130"
+              r="116"
+              fill="none"
+              stroke="#E63946"
+              stroke-width="14"
+              stroke-linecap="round"
+              stroke-dasharray="728.85"
+              stroke-dashoffset="728.85"
+            />
+          </svg>
+
+          <!-- 巨大円形ボタン -->
+          <button
+            id="judgeActionBtn"
+            type="button"
+            class="btn-pop w-52 h-52 sm:w-56 sm:h-56 rounded-full bg-festivalGold hover:bg-[#ffaa00] text-deepBlack flex flex-col items-center justify-center text-center p-4 relative z-10 touch-none"
+          >
+            <span id="judgeBtnEmoji" class="text-5xl sm:text-6xl mb-1.5 pointer-events-none">👆</span>
+            <span id="judgeBtnMainLabel" class="font-display text-xl sm:text-2xl leading-tight pointer-events-none">
+              長押しで<br />運命判定！
+            </span>
+            <span id="judgeBtnSubLabel" class="text-[11px] font-black mt-1.5 bg-deepBlack text-white px-2.5 py-0.5 rounded-full pointer-events-none">
+              1.2秒キープ！
+            </span>
+          </button>
+        </div>
+
+        <p id="judgeHintText" class="text-xs font-black text-deepBlack/75 text-center bg-white/80 px-4 py-2 rounded-2xl border-2 border-deepBlack">
+          指を離すとゲージがリセットされます！
+        </p>
+      </div>
+
+      <!-- ② 判定結果サブビュー（セーフ / 鬼確定） -->
+      <div id="subViewResult" class="flex-1 hidden flex-col items-center justify-between py-2 gap-3">
+        <!-- 結果メインカード -->
+        <div
+          id="resultCardBox"
+          class="w-full flex-1 card-retro rounded-3xl p-5 flex flex-col items-center justify-center text-center relative overflow-hidden"
+        >
+          <div id="resultPlayerTag" class="bg-deepBlack text-white text-xs font-black px-3.5 py-1 rounded-full mb-3 z-10">
+            1人目の判定結果
+          </div>
+
+          <div id="resultBigEmoji" class="text-7xl sm:text-8xl mb-3 z-10 animate-oni-impact">
+            🎉
+          </div>
+
+          <h2 id="resultHeadline" class="font-display text-4xl sm:text-5xl leading-tight mb-2 z-10">
+            セーフ！！
+          </h2>
+
+          <p id="resultSubMessage" class="text-base sm:text-lg font-black px-4 py-1.5 rounded-2xl z-10">
+            全力で逃げろ〜！！💨
+          </p>
+        </div>
+
+        <!-- 次のアクションボタン -->
+        <button
+          id="nextStepAfterResultBtn"
+          type="button"
+          onclick="proceedAfterResult()"
+          class="btn-pop w-full py-4 rounded-3xl bg-festivalGold text-deepBlack font-display text-xl sm:text-2xl flex items-center justify-center gap-2 shrink-0"
+        >
+          <span>画面を隠して次へ渡す</span>
+          <span>👉</span>
+        </button>
+      </div>
+
+      <!-- ③ 受け渡しワンクッション画面（隣の人に結果がバレないカバー画面） -->
+      <div id="subViewPassCover" class="flex-1 hidden flex-col items-center justify-between py-2 gap-3">
+        <div class="w-full flex-1 bg-deepBlack text-washiCream card-retro rounded-3xl p-6 flex flex-col items-center justify-center text-center space-y-4">
+          <div class="text-6xl">🙈</div>
+          <div class="space-y-1">
+            <p class="text-xs font-black text-festivalGold tracking-widest">SECRET COVER</p>
+            <h2 class="font-display text-2xl sm:text-3xl leading-snug">
+              スマホを次の人に<br />渡してください！
+            </h2>
+          </div>
+          <div class="bg-white/10 border-2 border-festivalGold/50 rounded-2xl px-4 py-3 text-xs font-bold text-washiCream/90 leading-relaxed">
+            前の人の結果は隠されています。<br />
+            次の人が受け取ったら下のボタンを押してね！
+          </div>
+        </div>
+
+        <button
+          id="readyNextPlayerBtn"
+          type="button"
+          onclick="revealNextPlayerTurn()"
+          class="btn-pop w-full py-4 rounded-3xl bg-safeEmerald text-deepBlack font-display text-xl sm:text-2xl flex items-center justify-center gap-2 shrink-0"
+        >
+          <span>2人目の画面を開く！</span>
+          <span>🔥</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         画面3: 結果発表画面（全員の判定完了）
+    ========================================================== -->
+    <section id="screenSummary" class="w-full h-full hidden flex-col justify-between gap-3">
+      <!-- ヘッダー -->
+      <div class="bg-retroRed text-white card-retro rounded-3xl p-4 text-center space-y-1 shrink-0">
+        <div class="inline-block bg-deepBlack text-festivalGold text-xs font-black px-3 py-0.5 rounded-full">
+          全員の判定完了！
+        </div>
+        <h2 id="summaryHeadline" class="font-display text-2xl sm:text-3xl leading-tight drop-shadow-[0_2px_0_#1A1617]">
+          鬼は 3番目 の人！👹
+        </h2>
+      </div>
+
+      <!-- 全員の結果一覧グリッド（人数に応じて自動フィット） -->
+      <div class="flex-1 bg-white card-retro rounded-3xl p-3 overflow-y-auto flex flex-col justify-center">
+        <div id="summaryGridContainer" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- リプレイボタン群 -->
+      <div class="space-y-2 shrink-0">
+        <button
+          type="button"
+          onclick="replaySameSettings()"
+          class="btn-pop w-full py-3.5 rounded-3xl bg-festivalGold text-deepBlack font-display text-xl sm:text-2xl flex items-center justify-center gap-2"
+        >
+          <span>🔄</span>
+          <span>同じ人数でもう一回！</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="backToSetup()"
+          class="btn-pop-sm w-full py-2.5 rounded-2xl bg-white text-deepBlack font-black text-sm flex items-center justify-center gap-1.5"
+        >
+          <span>⚙️</span>
+          <span>人数・設定を変えて最初から</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       ゲーム状態管理
+    ========================================================================= */
+    const state = {
+      totalPlayers: 5,
+      oniCount: 1,
+      holdMode: true,      // true: 長押しドキドキ判定 / false: タップ即判定
+      soundEnabled: true,  // Web Audio API 効果音
+      secretOniRemaining: false, // false: 残り鬼枠を表示 / true: 秘密
+      roles: [],           // true = 鬼, false = セーフ（シャッフル済み配列）
+      currentIndex: 0,     // 0 〜 totalPlayers - 1
+      isJudging: false,
+    };
+
+    // 長押しアニメーション制御用
+    let holdAnimFrameId = null;
+    let holdStartTime = 0;
+    let lastDrumTickTime = 0;
+    const HOLD_DURATION_MS = 1200; // 1.2秒で判定確定
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 116; // ≈ 728.85
+
+    /* =========================================================================
+       Web Audio API サウンドエンジン（外部音源なし・スマホSafari/Chrome対応）
+    ========================================================================= */
+    let audioCtx = null;
+
+    function ensureAudioContext() {
+      if (!state.soundEnabled) return null;
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    // 溜め中のドラムロール風ビート音（進行度0〜1に応じてピッチ上昇）
+    function playDrumTick(progress) {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const freq = 140 + progress * 240;
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.65, now + 0.055);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.065);
+      } catch (e) {}
+    }
+
+    // セーフ時の軽快ファンファーレ音
+    function playSafeSound() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      try {
+        const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+          const now = ctx.currentTime + idx * 0.075;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    // 鬼決定時の衝撃ドン＆警報和音
+    function playOniSound() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        // 重低音インパクト
+        const subOsc = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        subOsc.type = 'sawtooth';
+        subOsc.frequency.setValueAtTime(140, now);
+        subOsc.frequency.exponentialRampToValueAtTime(38, now + 0.55);
+
+        subGain.gain.setValueAtTime(0.45, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+
+        subOsc.connect(subGain);
+        subGain.connect(ctx.destination);
+        subOsc.start(now);
+        subOsc.stop(now + 0.62);
+
+        // 不穏な不協和音アクセント
+        [220, 233.08, 311.13].forEach((freq) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.46);
+        });
+      } catch (e) {}
+    }
+
+    // ボタンタップ軽快音
+    function playClickSound() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600, now);
+        osc.frequency.exponentialRampToValueAtTime(350, now + 0.04);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       設定画面ロジック
+    ========================================================================= */
+    function updateSetupUI() {
+      // 鬼の人数が遊ぶ人数以上にならないよう自動制限
+      if (state.oniCount >= state.totalPlayers) {
+        state.oniCount = Math.max(1, state.totalPlayers - 1);
+      }
+      if (state.oniCount < 1) {
+        state.oniCount = 1;
+      }
+
+      document.getElementById('totalPlayersDisplay').textContent = String(state.totalPlayers);
+      document.getElementById('oniCountDisplay').textContent = String(state.oniCount);
+
+      const pct = Math.round((state.oniCount / state.totalPlayers) * 100);
+      document.getElementById('oniRatioLabel').textContent = `初期確率 ${pct}%`;
+
+      // プリセットボタンのハイライト
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        const val = Number(btn.getAttribute('data-preset'));
+        if (val === state.totalPlayers) {
+          btn.classList.remove('bg-washiCream');
+          btn.classList.add('bg-festivalGold');
+        } else {
+          btn.classList.remove('bg-festivalGold');
+          btn.classList.add('bg-washiCream');
+        }
+      });
+
+      // 長押し/即判定ボタン表示
+      const holdBtn = document.getElementById('toggleHoldModeBtn');
+      const holdText = document.getElementById('holdModeText');
+      if (state.holdMode) {
+        holdBtn.className = 'btn-pop-sm py-2 px-2.5 rounded-2xl bg-festivalGold text-deepBlack flex flex-col items-center justify-center text-center';
+        holdText.textContent = '🔥 長押しドキドキ';
+      } else {
+        holdBtn.className = 'btn-pop-sm py-2 px-2.5 rounded-2xl bg-washiCream text-deepBlack flex flex-col items-center justify-center text-center';
+        holdText.textContent = '⚡ タップ即判定';
+      }
+
+      // サウンドボタン表示
+      const soundBtn = document.getElementById('toggleSoundBtn');
+      const soundText = document.getElementById('soundText');
+      if (state.soundEnabled) {
+        soundBtn.className = 'btn-pop-sm py-2 px-2.5 rounded-2xl bg-safeEmerald text-deepBlack flex flex-col items-center justify-center text-center';
+        soundText.textContent = '🔊 効果音 ON';
+      } else {
+        soundBtn.className = 'btn-pop-sm py-2 px-2.5 rounded-2xl bg-washiCream text-deepBlack/60 flex flex-col items-center justify-center text-center';
+        soundText.textContent = '🔇 効果音 OFF';
+      }
+
+      // 残り鬼枠表示設定
+      const secretText = document.getElementById('secretModeText');
+      secretText.textContent = state.secretOniRemaining ? '秘密にする（最後まで謎）' : '表示する（ハラハラ増）';
+    }
+
+    function changeTotalPlayers(delta) {
+      playClickSound();
+      const next = Math.min(12, Math.max(3, state.totalPlayers + delta));
+      state.totalPlayers = next;
+      updateSetupUI();
+    }
+
+    function setTotalPlayers(count) {
+      playClickSound();
+      state.totalPlayers = Math.min(12, Math.max(3, count));
+      updateSetupUI();
+    }
+
+    function changeOniCount(delta) {
+      playClickSound();
+      const maxOni = state.totalPlayers - 1;
+      const next = Math.min(maxOni, Math.max(1, state.oniCount + delta));
+      state.oniCount = next;
+      updateSetupUI();
+    }
+
+    function toggleHoldMode() {
+      state.holdMode = !state.holdMode;
+      playClickSound();
+      updateSetupUI();
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      if (state.soundEnabled) playClickSound();
+      updateSetupUI();
+    }
+
+    function toggleSecretMode() {
+      state.secretOniRemaining = !state.secretOniRemaining;
+      playClickSound();
+      updateSetupUI();
+    }
+
+    /* =========================================================================
+       ゲーム進行・厳密ランダムシャッフル配列生成
+    ========================================================================= */
+    function generateShuffledRoles(totalPlayers, oniCount) {
+      // 指定した鬼の人数だけ true を入れ、残りを false にした配列を作成
+      const arr = [];
+      for (let i = 0; i < totalPlayers; i++) {
+        arr.push(i < oniCount);
+      }
+      // Fisher-Yates アルゴリズムで完全に偏りなくシャッフル
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+      }
+      return arr;
+    }
+
+    function showMainScreen(screenId) {
+      ['screenSetup', 'screenPlay', 'screenSummary'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === screenId) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+    }
+
+    function showPlaySubView(subViewId) {
+      ['subViewJudge', 'subViewResult', 'subViewPassCover'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === subViewId) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+    }
+
+    function startGame() {
+      ensureAudioContext();
+      playClickSound();
+
+      state.roles = generateShuffledRoles(state.totalPlayers, state.oniCount);
+      state.currentIndex = 0;
+      state.isJudging = false;
+
+      showMainScreen('screenPlay');
+      prepareCurrentPlayerTurn();
+    }
+
+    function prepareCurrentPlayerTurn() {
+      cancelHoldLoop();
+      resetHoldVisuals();
+
+      const playerNum = state.currentIndex + 1;
+      const total = state.totalPlayers;
+
+      // 上部ステータス更新
+      document.getElementById('progressCountBadge').textContent = `${playerNum} / ${total} 人目`;
+      const progressPct = Math.round((playerNum / total) * 100);
+      document.getElementById('playProgressBar').style.width = `${progressPct}%`;
+
+      // 今この人以降に残っている鬼の数（現在判定前の状態）
+      const remainingOni = state.roles.slice(state.currentIndex).filter(Boolean).length;
+      const remainingBadge = document.getElementById('remainingOniBadge');
+      if (state.secretOniRemaining) {
+        remainingBadge.textContent = '残り鬼枠：？？？';
+      } else {
+        remainingBadge.textContent = `残り鬼枠：あと ${remainingOni} 鬼`;
+      }
+
+      document.getElementById('currentPlayerHeading').textContent = `${playerNum}人目の番！`;
+
+      // 判定モードに応じたボタン文言
+      const mainLabel = document.getElementById('judgeBtnMainLabel');
+      const subLabel = document.getElementById('judgeBtnSubLabel');
+      const hintText = document.getElementById('judgeHintText');
+      const emojiEl = document.getElementById('judgeBtnEmoji');
+
+      if (state.holdMode) {
+        emojiEl.textContent = '👆';
+        mainLabel.innerHTML = '長押しで<br />運命判定！';
+        subLabel.textContent = '1.2秒キープ！';
+        hintText.textContent = '指を離すとゲージがリセットされます！';
+      } else {
+        emojiEl.textContent = '⚡';
+        mainLabel.innerHTML = 'タップして<br />運命判定！';
+        subLabel.textContent = '1タップ即決！';
+        hintText.textContent = '心の準備ができたらボタンをタップ！';
+      }
+
+      showPlaySubView('subViewJudge');
+    }
+
+    /* =========================================================================
+       長押し溜め＆即判定インタラクション
+    ========================================================================= */
+    const judgeBtn = document.getElementById('judgeActionBtn');
+
+    function handleJudgePressStart(e) {
+      if (e) e.preventDefault();
+      if (state.isJudging) return;
+      ensureAudioContext();
+
+      if (!state.holdMode) {
+        // 即判定モード
+        state.isJudging = true;
+        executeCurrentJudgment();
+        return;
+      }
+
+      // 長押しモード開始
+      holdStartTime = performance.now();
+      lastDrumTickTime = 0;
+      judgeBtn.classList.add('shaking', 'bg-retroRed', 'text-white');
+      judgeBtn.classList.remove('bg-festivalGold', 'text-deepBlack');
+      document.getElementById('judgeBtnEmoji').textContent = '💓';
+      document.getElementById('judgeBtnMainLabel').innerHTML = 'ドキドキ…<br />そのまま！';
+
+      function step(now) {
+        const elapsed = now - holdStartTime;
+        const progress = Math.min(1, elapsed / HOLD_DURATION_MS);
+
+        // リングゲージ更新
+        const ring = document.getElementById('holdProgressRing');
+        if (ring) {
+          ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
+        }
+
+        // 一定間隔でドラムロールビート＆小刻みバイブレーション
+        const tickInterval = Math.max(55, 130 - progress * 80);
+        if (now - lastDrumTickTime >= tickInterval) {
+          lastDrumTickTime = now;
+          playDrumTick(progress);
+          if (navigator.vibrate) {
+            try { navigator.vibrate(15); } catch (err) {}
+          }
+        }
+
+        if (progress >= 1) {
+          cancelHoldLoop();
+          state.isJudging = true;
+          executeCurrentJudgment();
+        } else {
+          holdAnimFrameId = requestAnimationFrame(step);
+        }
+      }
+
+      holdAnimFrameId = requestAnimationFrame(step);
+    }
+
+    function handleJudgePressEnd(e) {
+      if (e) e.preventDefault();
+      if (!state.holdMode || state.isJudging) return;
+      if (holdAnimFrameId !== null) {
+        cancelHoldLoop();
+        resetHoldVisuals();
+      }
+    }
+
+    function cancelHoldLoop() {
+      if (holdAnimFrameId !== null) {
+        cancelAnimationFrame(holdAnimFrameId);
+        holdAnimFrameId = null;
+      }
+    }
+
+    function resetHoldVisuals() {
+      judgeBtn.classList.remove('shaking', 'bg-retroRed', 'text-white');
+      judgeBtn.classList.add('bg-festivalGold', 'text-deepBlack');
+      const ring = document.getElementById('holdProgressRing');
+      if (ring) {
+        ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+      }
+      if (state.holdMode) {
+        document.getElementById('judgeBtnEmoji').textContent = '👆';
+        document.getElementById('judgeBtnMainLabel').innerHTML = '長押しで<br />運命判定！';
+      }
+    }
+
+    // Pointer Events でスマホタッチ・マウス両方にレスポンシブ対応
+    judgeBtn.addEventListener('pointerdown', handleJudgePressStart);
+    judgeBtn.addEventListener('pointerup', handleJudgePressEnd);
+    judgeBtn.addEventListener('pointerleave', handleJudgePressEnd);
+    judgeBtn.addEventListener('pointercancel', handleJudgePressEnd);
+
+    /* =========================================================================
+       判定結果表示（セーフ / 鬼確定）＆エフェクト
+    ========================================================================= */
+    function executeCurrentJudgment() {
+      const isOni = state.roles[state.currentIndex];
+      const playerNum = state.currentIndex + 1;
+      const isLastPlayer = state.currentIndex >= state.totalPlayers - 1;
+
+      const cardBox = document.getElementById('resultCardBox');
+      const playerTag = document.getElementById('resultPlayerTag');
+      const bigEmoji = document.getElementById('resultBigEmoji');
+      const headline = document.getElementById('resultHeadline');
+      const subMsg = document.getElementById('resultSubMessage');
+      const nextBtn = document.getElementById('nextStepAfterResultBtn');
+
+      playerTag.textContent = `${playerNum}人目の判定結果`;
+
+      // アニメーション再発火用リセット
+      bigEmoji.classList.remove('animate-oni-impact');
+      void bigEmoji.offsetWidth;
+      bigEmoji.classList.add('animate-oni-impact');
+
+      if (isOni) {
+        // 鬼確定！！演出
+        playOniSound();
+        triggerScreenFlash('#FF2A2A');
+        if (navigator.vibrate) {
+          try { navigator.vibrate([120, 60, 220]); } catch (err) {}
+        }
+
+        cardBox.className = 'w-full flex-1 card-retro rounded-3xl p-5 flex flex-col items-center justify-center text-center relative overflow-hidden oni-burst-bg text-white';
+        bigEmoji.textContent = '👹';
+        headline.className = 'font-display text-4xl sm:text-5xl text-festivalGold leading-tight mb-2 z-10 drop-shadow-[0_4px_0_#1A1617]';
+        headline.textContent = 'お前が鬼だ！！';
+        subMsg.className = 'text-base sm:text-lg font-black bg-retroRed text-white border-2 border-deepBlack px-4 py-1.5 rounded-2xl z-10';
+        subMsg.textContent = '⚡ みんなを捕まえろ！！ ⚡';
+      } else {
+        // セーフ！！演出
+        playSafeSound();
+        spawnConfetti();
+        if (navigator.vibrate) {
+          try { navigator.vibrate(40); } catch (err) {}
+        }
+
+        cardBox.className = 'w-full flex-1 card-retro rounded-3xl p-5 flex flex-col items-center justify-center text-center relative overflow-hidden bg-gradient-to-b from-safeEmerald to-[#80ED99] text-deepBlack';
+        bigEmoji.textContent = '🎉';
+        headline.className = 'font-display text-4xl sm:text-5xl text-deepBlack leading-tight mb-2 z-10';
+        headline.textContent = 'セーフ！！';
+        subMsg.className = 'text-base sm:text-lg font-black bg-white text-deepBlack border-2 border-deepBlack px-4 py-1.5 rounded-2xl z-10';
+        subMsg.textContent = '逃げろ〜！！💨';
+      }
+
+      // 最後の1人なら「全員の結果を見る」、それ以外は「画面を隠して次へ渡す」
+      if (isLastPlayer) {
+        nextBtn.className = 'btn-pop w-full py-4 rounded-3xl bg-retroRed text-white font-display text-xl sm:text-2xl flex items-center justify-center gap-2 shrink-0';
+        nextBtn.innerHTML = '<span>全員の結果発表へ！</span><span>🏆</span>';
+      } else {
+        nextBtn.className = 'btn-pop w-full py-4 rounded-3xl bg-festivalGold text-deepBlack font-display text-xl sm:text-2xl flex items-center justify-center gap-2 shrink-0';
+        nextBtn.innerHTML = '<span>画面を隠して次へ渡す</span><span>👉</span>';
+      }
+
+      showPlaySubView('subViewResult');
+    }
+
+    function proceedAfterResult() {
+      playClickSound();
+      const isLastPlayer = state.currentIndex >= state.totalPlayers - 1;
+      if (isLastPlayer) {
+        showFinalSummary();
+        return;
+      }
+
+      state.currentIndex += 1;
+      state.isJudging = false;
+
+      const nextPlayerNum = state.currentIndex + 1;
+      document.getElementById('readyNextPlayerBtn').innerHTML = `<span>${nextPlayerNum}人目の画面を開く！</span><span>🔥</span>`;
+      showPlaySubView('subViewPassCover');
+    }
+
+    function revealNextPlayerTurn() {
+      playClickSound();
+      prepareCurrentPlayerTurn();
+    }
+
+    /* =========================================================================
+       エフェクトヘルパー（画面フラッシュ＆紙吹雪）
+    ========================================================================= */
+    function triggerScreenFlash(color) {
+      const overlay = document.getElementById('flashOverlay');
+      if (!overlay) return;
+      overlay.style.backgroundColor = color;
+      overlay.classList.remove('flash-overlay');
+      void overlay.offsetWidth;
+      overlay.classList.add('flash-overlay');
+    }
+
+    function spawnConfetti() {
+      const colors = ['#FFB703', '#06D6A0', '#118AB2', '#FF6B6B', '#FFFFFF'];
+      for (let i = 0; i < 26; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.borderRadius = i % 2 === 0 ? '50%' : '2px';
+        const duration = 0.9 + Math.random() * 0.8;
+        piece.style.animationDuration = `${duration}s`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), duration * 1000 + 50);
+      }
+    }
+
+    /* =========================================================================
+       結果発表画面＆リプレイ
+    ========================================================================= */
+    function showFinalSummary() {
+      playOniSound();
+      const oniNumbers = [];
+      state.roles.forEach((isOni, idx) => {
+        if (isOni) oniNumbers.push(`${idx + 1}番目`);
+      });
+
+      const headline = document.getElementById('summaryHeadline');
+      if (oniNumbers.length === 1) {
+        headline.textContent = `鬼は ${oniNumbers[0]} の人！👹`;
+      } else {
+        headline.textContent = `鬼は ${oniNumbers.join(' と ')}！👹`;
+      }
+
+      const grid = document.getElementById('summaryGridContainer');
+      // 人数が多いときは3列にしてスクロールなしで収まりやすくする
+      grid.className = state.totalPlayers >= 7 ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2.5';
+
+      grid.innerHTML = state.roles
+        .map((isOni, idx) => {
+          const num = idx + 1;
+          if (isOni) {
+            return `
+              <div class="rounded-2xl border-2 border-deepBlack bg-retroRed text-white p-2.5 flex items-center justify-between shadow-[0_3px_0_#1A1617]">
+                <div>
+                  <div class="text-[11px] font-black opacity-90">${num}人目</div>
+                  <div class="font-display text-lg sm:text-xl leading-tight">鬼だ！！</div>
+                </div>
+                <span class="text-3xl">👹</span>
+              </div>
+            `;
+          }
+          return `
+            <div class="rounded-2xl border-2 border-deepBlack bg-washiCream text-deepBlack p-2.5 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-black text-deepBlack/60">${num}人目</div>
+                <div class="font-display text-base sm:text-lg text-safeBlue leading-tight">セーフ</div>
+              </div>
+              <span class="text-2xl">💨</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      showMainScreen('screenSummary');
+    }
+
+    function replaySameSettings() {
+      startGame();
+    }
+
+    function backToSetup() {
+      playClickSound();
+      cancelHoldLoop();
+      updateSetupUI();
+      showMainScreen('screenSetup');
+    }
+
+    function abortToSetup() {
+      backToSetup();
+    }
+
+    // 初期描画
+    updateSetupUI();
+  </script>
+</body>
+</html>
